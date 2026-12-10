@@ -142,27 +142,68 @@
       .replace(/'/g, '&#39;');
   }
 
+  function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  /**
+   * Build search matchers from whitespace-separated query tokens.
+   * Pure alphanumeric tokens (e.g., sci, cp, cva) use word-boundary matching;
+   * CJK or mixed tokens use substring matching.
+   */
+  function buildSearchMatchers(rawQuery) {
+    const tokens = String(rawQuery || '')
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    return tokens.map((term) => {
+      if (/^[a-z0-9]+$/i.test(term)) {
+        const pattern = `\\b${escapeRegExp(term)}\\b`;
+        return {
+          term,
+          isWordBoundary: true,
+          testRegex: new RegExp(pattern, 'i'),
+          globalRegex: new RegExp(pattern, 'gi'),
+        };
+      }
+      return {
+        term,
+        isWordBoundary: false,
+      };
+    });
+  }
+
   /**
    * Escape HTML first per segment and wrap case-insensitive term matches in <mark>.
    * Matches on raw text before escaping so HTML entities are never split or corrupted.
    */
-  function highlightText(rawText, terms) {
+  function highlightText(rawText, matchers) {
     const text = String(rawText ?? '');
-    if (!terms || terms.length === 0) {
+    if (!matchers || matchers.length === 0) {
       return escapeHtml(text);
     }
 
     const lowerText = text.toLowerCase();
     const ranges = [];
 
-    for (const term of terms) {
-      if (!term) continue;
-      let startIdx = 0;
-      while (startIdx < lowerText.length) {
-        const foundIdx = lowerText.indexOf(term, startIdx);
-        if (foundIdx === -1) break;
-        ranges.push([foundIdx, foundIdx + term.length]);
-        startIdx = foundIdx + term.length;
+    for (const matcher of matchers) {
+      if (!matcher || !matcher.term) continue;
+      if (matcher.isWordBoundary) {
+        matcher.globalRegex.lastIndex = 0;
+        let match;
+        while ((match = matcher.globalRegex.exec(text)) !== null) {
+          ranges.push([match.index, match.index + match[0].length]);
+        }
+      } else {
+        let startIdx = 0;
+        while (startIdx < lowerText.length) {
+          const foundIdx = lowerText.indexOf(matcher.term, startIdx);
+          if (foundIdx === -1) break;
+          ranges.push([foundIdx, foundIdx + matcher.term.length]);
+          startIdx = foundIdx + matcher.term.length;
+        }
       }
     }
 
@@ -417,7 +458,7 @@
   }
 
   function applyFilters({ resetPage = true } = {}) {
-    const terms = state.searchTerms;
+    const matchers = state.searchTerms;
 
     state.filteredQuestions = state.questions.filter((q) => {
       if (!state.selectedYears.has(q.year)) return false;
@@ -425,9 +466,13 @@
       if (state.onlyBookmarked && !state.bookmarks.has(q.id)) return false;
       if (state.onlyWithImage && !q.hasImageHint) return false;
 
-      if (terms.length > 0) {
-        const allTermsMatched = terms.every((term) =>
-          q.searchableChunks.some((chunk) => chunk.includes(term))
+      if (matchers.length > 0) {
+        const allTermsMatched = matchers.every((matcher) =>
+          q.searchableChunks.some((chunk) =>
+            matcher.isWordBoundary
+              ? matcher.testRegex.test(chunk)
+              : chunk.includes(matcher.term)
+          )
         );
         if (!allTermsMatched) return false;
       }
@@ -760,11 +805,7 @@
     state.searchQuery = rawQuery;
     dom.searchInput.value = rawQuery;
     dom.btnClearSearch.classList.toggle('hidden', rawQuery.trim() === '');
-    state.searchTerms = rawQuery
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
+    state.searchTerms = buildSearchMatchers(rawQuery);
     applyFilters({ resetPage: true });
   }
 
@@ -833,11 +874,7 @@
 
     // Search with 200ms debounce
     const debouncedSearch = debounce((val) => {
-      state.searchTerms = val
-        .trim()
-        .toLowerCase()
-        .split(/\s+/)
-        .filter(Boolean);
+      state.searchTerms = buildSearchMatchers(val);
       applyFilters({ resetPage: true });
     }, 200);
 
