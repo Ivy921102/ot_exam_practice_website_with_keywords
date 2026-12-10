@@ -318,17 +318,47 @@
     dom.resultsSummary.textContent = '無法載入題庫資料';
   }
 
-  async function loadAndMergeData() {
-    const [questionsRaw, kwRaw] = await Promise.all([
-      fetchJsonStrict('data/questions.json'),
-      fetchJsonStrict('data/kw.ot.json').catch((err) => {
-        if (err.message.includes('JSON 格式解析失敗')) {
-          throw err;
+  function loadOfflineBundle() {
+    if (window.__OT_OFFLINE_DATA__) {
+      return Promise.resolve(window.__OT_OFFLINE_DATA__);
+    }
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'data/offline-data.js';
+      script.onload = () => {
+        if (window.__OT_OFFLINE_DATA__) {
+          resolve(window.__OT_OFFLINE_DATA__);
+        } else {
+          reject(new Error('data/offline-data.js 載入成功但未包含題庫資料。'));
         }
-        // Allow graceful fallback if kw.ot.json is missing/unavailable
-        return [];
-      }),
-    ]);
+      };
+      script.onerror = () => {
+        reject(new Error('無法載入離線題庫資料 data/offline-data.js。'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function loadAndMergeData() {
+    let questionsRaw;
+    let kwRaw;
+
+    if (window.location.protocol === 'file:') {
+      const bundle = await loadOfflineBundle();
+      questionsRaw = bundle.questions;
+      kwRaw = bundle.kw;
+    } else {
+      [questionsRaw, kwRaw] = await Promise.all([
+        fetchJsonStrict('data/questions.json'),
+        fetchJsonStrict('data/kw.ot.json').catch((err) => {
+          if (err.message.includes('JSON 格式解析失敗')) {
+            throw err;
+          }
+          // Allow graceful fallback if kw.ot.json is missing/unavailable
+          return [];
+        }),
+      ]);
+    }
 
     if (!Array.isArray(questionsRaw)) {
       throw new Error('data/questions.json 格式錯誤：最外層必須為陣列。');
