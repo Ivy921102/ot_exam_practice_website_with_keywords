@@ -13,6 +13,18 @@
     { full: '小兒職能治療學', short: '小兒' },
   ];
   const IMAGE_KEYWORDS = ['如圖', '附圖', '下圖', '圖示'];
+  const IMAGE_QUESTION_IDS = new Set([
+    '111_心理_07',
+    '111_心理_08',
+    '111_生理_41',
+    '112_心理_10',
+    '113_心理_02',
+    '113_心理_03',
+    '113_心理_04',
+    '114_心理_13',
+    '114_生理_77',
+    '115_生理_13',
+  ]);
   const VALID_THEMES = new Set([
     'clinical-blue',
     'warm-paper',
@@ -324,7 +336,7 @@
     }
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'data/offline-data.js';
+      script.src = 'data/offline-data.js?v=20261211-2';
       script.onload = () => {
         if (window.__OT_OFFLINE_DATA__) {
           resolve(window.__OT_OFFLINE_DATA__);
@@ -414,7 +426,7 @@
         parsedAnswer,
         concepts,
         keywords,
-        hasImageHint: hasImageKeyword(questionText),
+        hasImageHint: IMAGE_QUESTION_IDS.has(id) || hasImageKeyword(questionText),
         searchableChunks,
       };
     });
