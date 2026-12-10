@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="clinical-blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta id="viewport-meta" name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>職能治療師國家考試歷屆試題線上題庫（111–115年）</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="brand-badge">OT 國考題庫</span>
+        <h1 class="brand-title">職能治療師歷屆試題（111–115年）</h1>
+      </div>
+
+      <div class="top-controls">
+        <!-- 雙模式切換 -->
+        <div class="mode-switch" role="group" aria-label="作答模式切換">
+          <button type="button" id="btn-mode-reading" class="mode-btn active" data-mode="reading">
+            📖 閱讀模式
+          </button>
+          <button type="button" id="btn-mode-practice" class="mode-btn" data-mode="practice">
+            ✍️ 練習模式
+          </button>
+        </div>
+
+        <!-- 5套主題選擇器 -->
+        <div class="theme-picker" role="group" aria-label="色彩主題選擇">
+          <span class="control-label">主題</span>
+          <div class="theme-swatches">
+            <button type="button" class="theme-swatch active" data-theme-value="clinical-blue" title="臨床清爽藍" aria-label="臨床清爽藍"></button>
+            <button type="button" class="theme-swatch" data-theme-value="warm-paper" title="護眼暖米紙" aria-label="護眼暖米紙"></button>
+            <button type="button" class="theme-swatch" data-theme-value="dark-focus" title="深夜專注黑" aria-label="深夜專注黑"></button>
+            <button type="button" class="theme-swatch" data-theme-value="sage-green" title="療癒森系綠" aria-label="療癒森系綠"></button>
+            <button type="button" class="theme-swatch" data-theme-value="lavender-mist" title="寧靜薰衣草紫" aria-label="寧靜薰衣草紫"></button>
+          </div>
+          <select id="theme-select" class="theme-select" aria-label="選擇色彩主題">
+            <option value="clinical-blue">臨床清爽藍</option>
+            <option value="warm-paper">護眼暖米紙</option>
+            <option value="dark-focus">深夜專注黑</option>
+            <option value="sage-green">療癒森系綠</option>
+            <option value="lavender-mist">寧靜薰衣草紫</option>
+          </select>
+        </div>
+
+        <!-- 手動切換電腦版／手機版檢視 -->
+        <button type="button" id="btn-view-toggle" class="view-toggle-btn" title="切換電腦版／手機版排版檢視">
+          🖥️ 電腦版檢視
+        </button>
+      </div>
+    </div>
+
+    <!-- 搜尋列與練習計分板 -->
+    <div class="sub-bar">
+      <div class="search-box-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="搜尋題幹、選項、中英文考點（如：CP 擺位、stroke、114_生理_01）"
+          autocomplete="off"
+          aria-label="關鍵字搜尋"
+        />
+        <button type="button" id="btn-clear-search" class="clear-search-btn hidden" title="清除搜尋" aria-label="清除搜尋">×</button>
+      </div>
+
+      <div id="practice-scoreboard" class="practice-scoreboard hidden" aria-live="polite">
+        <div class="scoreboard-stats">
+          <span>已作答：<strong id="stat-answered">0</strong> 題</span>
+          <span class="divider">｜</span>
+          <span>答對：<strong id="stat-correct">0</strong> 題</span>
+          <span class="divider">｜</span>
+          <span>正確率：<strong id="stat-accuracy">0%</strong></span>
+        </div>
+        <div class="scoreboard-progress-track" aria-hidden="true">
+          <div id="scoreboard-progress-fill" class="scoreboard-progress-fill" style="width: 0%;"></div>
+        </div>
+        <button type="button" id="btn-reset-practice" class="btn-secondary btn-sm">重置作答紀錄</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- 手機端篩選抽屜開關 -->
+    <div class="mobile-filter-bar">
+      <button type="button" id="btn-toggle-filters" class="mobile-filter-toggle" aria-expanded="false" aria-controls="filter-sidebar">
+        <span>🎛️ 篩選條件（年度・科目・收藏）</span>
+        <span id="mobile-filter-arrow" class="arrow">▼</span>
+      </button>
+    </div>
+
+    <!-- 左側篩選面板 -->
+    <aside id="filter-sidebar" class="filter-sidebar" aria-label="題目篩選器">
+      <section class="filter-group">
+        <div class="filter-group-header">
+          <h2>考試年度</h2>
+          <div class="filter-quick-actions">
+            <button type="button" id="btn-year-all" class="link-btn">全選</button>
+            <span>/</span>
+            <button type="button" id="btn-year-none" class="link-btn">取消全選</button>
+          </div>
+        </div>
+        <div id="year-filters" class="checkbox-list">
+          <!-- 由 JS 動態填入年度與題數 -->
+        </div>
+      </section>
+
+      <section class="filter-group">
+        <div class="filter-group-header">
+          <h2>考試科目</h2>
+          <div class="filter-quick-actions">
+            <button type="button" id="btn-subject-all" class="link-btn">全選</button>
+            <span>/</span>
+            <button type="button" id="btn-subject-none" class="link-btn">取消全選</button>
+          </div>
+        </div>
+        <div id="subject-filters" class="checkbox-list">
+          <!-- 由 JS 動態填入科目與題數 -->
+        </div>
+      </section>
+
+      <section class="filter-group">
+        <div class="filter-group-header">
+          <h2>狀態篩選</h2>
+        </div>
+        <div class="checkbox-list">
+          <label class="checkbox-item">
+            <input type="checkbox" id="filter-bookmarked" />
+            <span>僅顯示已收藏／錯題</span>
+            <span id="count-bookmarked" class="count-pill">0</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="filter-with-image" />
+            <span>僅顯示附圖題</span>
+            <span id="count-with-image" class="count-pill">0</span>
+          </label>
+        </div>
+      </section>
+
+      <div class="filter-footer">
+        <button type="button" id="btn-reset-filters" class="btn-secondary full-width">重設所有篩選</button>
+      </div>
+    </aside>
+
+    <!-- 右側主內容區 -->
+    <main class="main-content">
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+      <div class="results-toolbar">
+        <p id="results-summary" class="results-summary" aria-live="polite">
+          載入題庫資料中...
+        </p>
+        <div class="page-size-wrap">
+          <label for="page-size-select">每頁顯示</label>
+          <select id="page-size-select" class="page-size-select">
+            <option value="20" selected>20 題</option>
+            <option value="50">50 題</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="question-list" class="question-list">
+        <!-- 由 JS 渲染題目卡片 -->
+      </div>
+
+      <nav id="pagination" class="pagination hidden" aria-label="題目分頁導覽"></nav>
+    </main>
+  </div>
+
+  <!-- 圖片放大燈箱 (Lightbox) -->
+  <div id="lightbox-modal" class="lightbox-modal hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-content">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="關閉放大圖片">×</button>
+      <img id="lightbox-img" class="lightbox-img" src="" alt="題目附圖放大檢視" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
