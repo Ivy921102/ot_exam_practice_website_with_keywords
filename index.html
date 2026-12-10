@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="clinical-blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta id="viewport-meta" name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OT國考關鍵字檢索題庫系統（111–115年）</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <!-- 頂部主標題與系統設定控制列 -->
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="brand-badge">OT 國考題庫</span>
+        <h1 class="brand-title">OT國考關鍵字檢索題庫系統</h1>
+      </div>
+
+      <div class="top-controls">
+        <!-- 雙模式切換 -->
+        <div class="mode-switch" role="group" aria-label="作答模式切換">
+          <button type="button" id="btn-mode-reading" class="mode-btn active" data-mode="reading">
+            📖 閱讀模式
+          </button>
+          <button type="button" id="btn-mode-practice" class="mode-btn" data-mode="practice">
+            ✍️ 練習模式
+          </button>
+        </div>
+
+        <!-- 5套主題選擇器 -->
+        <div class="theme-picker" role="group" aria-label="色彩主題選擇">
+          <span class="control-label">主題</span>
+          <div class="theme-swatches">
+            <button type="button" class="theme-swatch active" data-theme-value="clinical-blue" title="臨床清爽藍" aria-label="臨床清爽藍"></button>
+            <button type="button" class="theme-swatch" data-theme-value="warm-paper" title="護眼暖米紙" aria-label="護眼暖米紙"></button>
+            <button type="button" class="theme-swatch" data-theme-value="dark-focus" title="深夜專注黑" aria-label="深夜專注黑"></button>
+            <button type="button" class="theme-swatch" data-theme-value="sage-green" title="療癒森系綠" aria-label="療癒森系綠"></button>
+            <button type="button" class="theme-swatch" data-theme-value="lavender-mist" title="寧靜薰衣草紫" aria-label="寧靜薰衣草紫"></button>
+          </div>
+          <select id="theme-select" class="theme-select" aria-label="選擇色彩主題">
+            <option value="clinical-blue">臨床清爽藍</option>
+            <option value="warm-paper">護眼暖米紙</option>
+            <option value="dark-focus">深夜專注黑</option>
+            <option value="sage-green">療癒森系綠</option>
+            <option value="lavender-mist">寧靜薰衣草紫</option>
+          </select>
+        </div>
+
+        <!-- 手動切換電腦版／手機版檢視 -->
+        <button type="button" id="btn-view-toggle" class="view-toggle-btn" title="切換電腦版／手機版排版檢視">
+          🖥️ 電腦版檢視
+        </button>
+      </div>
+    </div>
+
+    <!-- 關鍵字輸入區 ＋ 搜尋按鈕 ＋ 科目/年度多選下拉篩選器 -->
+    <div class="search-filter-bar">
+      <div class="search-row">
+        <div class="search-box-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="關鍵字輸入區（支援中英文與縮寫，如：腦性麻痺、CP、SCI 擺位、114_生理_01）"
+            autocomplete="off"
+            aria-label="關鍵字輸入區"
+          />
+          <button type="button" id="btn-clear-search" class="clear-search-btn hidden" title="清除搜尋" aria-label="清除搜尋">×</button>
+        </div>
+        <button type="button" id="btn-search-submit" class="btn-primary search-submit-btn">
+          搜尋
+        </button>
+      </div>
+
+      <!-- 橫向多選下拉篩選列 -->
+      <div class="dropdown-filter-row">
+        <!-- 科目多選下拉 -->
+        <div class="filter-dropdown-group">
+          <span class="dropdown-field-label">科目</span>
+          <div class="custom-dropdown" id="subject-dropdown">
+            <button type="button" class="dropdown-trigger" id="subject-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+              <span id="subject-dropdown-label" class="dropdown-trigger-text">全部科目（3）</span>
+              <span class="dropdown-caret">▾</span>
+            </button>
+            <div class="dropdown-menu hidden" id="subject-dropdown-menu" role="menu">
+              <div class="dropdown-menu-actions">
+                <button type="button" id="btn-subject-all" class="link-btn">全選</button>
+                <span>/</span>
+                <button type="button" id="btn-subject-none" class="link-btn">取消全選</button>
+              </div>
+              <div id="subject-filters" class="checkbox-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 年度多選下拉 -->
+        <div class="filter-dropdown-group">
+          <span class="dropdown-field-label">年度</span>
+          <div class="custom-dropdown" id="year-dropdown">
+            <button type="button" class="dropdown-trigger" id="year-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+              <span id="year-dropdown-label" class="dropdown-trigger-text">全部年度（5）</span>
+              <span class="dropdown-caret">▾</span>
+            </button>
+            <div class="dropdown-menu hidden" id="year-dropdown-menu" role="menu">
+              <div class="dropdown-menu-actions">
+                <button type="button" id="btn-year-all" class="link-btn">全選</button>
+                <span>/</span>
+                <button type="button" id="btn-year-none" class="link-btn">取消全選</button>
+              </div>
+              <div id="year-filters" class="checkbox-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 附加狀態篩選（附圖題 / 重設） -->
+        <label class="inline-checkbox-pill" title="僅顯示題幹含附圖提示的題目">
+          <input type="checkbox" id="filter-with-image" />
+          <span>僅顯示附圖題 (<span id="count-with-image">0</span>)</span>
+        </label>
+
+        <button type="button" id="btn-reset-filters" class="btn-secondary btn-sm">
+          重設條件
+        </button>
+      </div>
+
+      <!-- 練習模式即時計分板 -->
+      <div id="practice-scoreboard" class="practice-scoreboard hidden" aria-live="polite">
+        <div class="scoreboard-stats">
+          <span>本次練習已作答：<strong id="stat-answered">0</strong> 題</span>
+          <span class="divider">｜</span>
+          <span>答對：<strong id="stat-correct">0</strong> 題</span>
+          <span class="divider">｜</span>
+          <span>正確率：<strong id="stat-accuracy">0%</strong></span>
+        </div>
+        <div class="scoreboard-progress-track" aria-hidden="true">
+          <div id="scoreboard-progress-fill" class="scoreboard-progress-fill" style="width: 0%;"></div>
+        </div>
+        <button type="button" id="btn-reset-practice" class="btn-secondary btn-sm">重置本次作答</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 三欄式主體架構：左統計欄 ＋ 中題目區 ＋ 右工具箱 -->
+  <div class="three-col-layout">
+    <!-- 左側欄：搜尋結果與各年度筆數統計 -->
+    <aside class="left-stats-sidebar" aria-label="搜尋結果年度統計">
+      <div class="panel-card stats-panel">
+        <div class="stats-total-header">
+          <span class="stats-total-title">搜尋結果</span>
+          <div class="stats-total-number">
+            <strong id="stats-total-count">0</strong> <span>筆</span>
+          </div>
+        </div>
+        <div id="year-breakdown-list" class="year-breakdown-list">
+          <!-- 由 JS 動態填入 115年 ~ 111年 筆數 -->
+        </div>
+        <button type="button" id="btn-show-all-years" class="btn-secondary btn-sm full-width hidden" style="margin-top: 0.6rem;">
+          顯示全部年度結果
+        </button>
+      </div>
+    </aside>
+
+    <!-- 中間主欄位：題目列表 -->
+    <main class="center-main-content">
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+      <!-- 狀態提示橫幅（例如目前正在檢視「我的收藏」或「隨機抽題」） -->
+      <div id="active-view-banner" class="active-view-banner hidden">
+        <span id="active-view-text"></span>
+        <button type="button" id="btn-exit-special-view" class="btn-secondary btn-sm">返回全部列表</button>
+      </div>
+
+      <div class="results-toolbar">
+        <p id="results-summary" class="results-summary" aria-live="polite">
+          載入題庫資料中...
+        </p>
+        <div class="page-size-wrap">
+          <label for="page-size-select">每頁顯示</label>
+          <select id="page-size-select" class="page-size-select">
+            <option value="20" selected>20 題</option>
+            <option value="50">50 題</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="question-list" class="question-list">
+        <!-- 由 JS 渲染題目卡片 -->
+      </div>
+
+      <nav id="pagination" class="pagination hidden" aria-label="題目分頁導覽"></nav>
+    </main>
+
+    <!-- 右側欄：其他工具面板 -->
+    <aside class="right-tools-sidebar" aria-label="其他工具">
+      <div class="panel-card tools-panel">
+        <h2 class="tools-panel-title">其他工具</h2>
+        <div class="tools-btn-group">
+          <button type="button" id="btn-tool-random" class="tool-action-btn">
+            <span class="tool-icon">🎲</span>
+            <span>隨機抽題</span>
+          </button>
+          <button type="button" id="btn-tool-bookmarks" class="tool-action-btn">
+            <span class="tool-icon">♡</span>
+            <span>我的收藏 (<span id="count-bookmarked">0</span>)</span>
+          </button>
+          <button type="button" id="btn-tool-history" class="tool-action-btn">
+            <span class="tool-icon">📊</span>
+            <span>學習記錄</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 學習記錄彈窗 (Modal) -->
+  <div id="history-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-backdrop" id="history-modal-backdrop"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="history-modal-title">📊 個人學習與作答記錄</h3>
+        <button type="button" id="history-modal-close" class="modal-close-btn" aria-label="關閉學習記錄">×</button>
+      </div>
+      <div id="history-modal-body" class="modal-body">
+        <!-- 由 JS 動態填入學習統計 -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-clear-history" class="btn-danger-outline btn-sm">清除累計記錄</button>
+        <button type="button" id="btn-close-history-footer" class="btn-primary btn-sm">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 圖片放大燈箱 (Lightbox) -->
+  <div id="lightbox-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <div class="modal-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-content">
+      <button type="button" id="lightbox-close" class="modal-close-btn" aria-label="關閉放大圖片">×</button>
+      <img id="lightbox-img" class="lightbox-img" src="" alt="題目附圖放大檢視" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
