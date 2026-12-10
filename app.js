@@ -308,7 +308,7 @@
      ========================================================= */
 
   async function fetchJsonStrict(url) {
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: 'no-cache' });
     if (!response.ok) {
       throw new Error(`無法載入 ${url}（HTTP ${response.status} ${response.statusText}）`);
     }
@@ -336,7 +336,7 @@
     }
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'data/offline-data.js?v=20261211-2';
+      script.src = 'data/offline-data.js?v=20261211-3';
       script.onload = () => {
         if (window.__OT_OFFLINE_DATA__) {
           resolve(window.__OT_OFFLINE_DATA__);
