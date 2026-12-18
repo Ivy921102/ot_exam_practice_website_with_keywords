@@ -347,7 +347,7 @@
     }
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'data/offline-data.js?v=20261219-2';
+      script.src = 'data/offline-data.js?v=20261219-3';
       script.onload = () => {
         if (window.__OT_OFFLINE_DATA__) {
           resolve(window.__OT_OFFLINE_DATA__);
@@ -641,9 +641,7 @@
       let stateClass = '';
 
       if (showSolution) {
-        if (correctSet.has(key)) {
-          stateClass = 'is-correct';
-        } else if (isBonus && response && response.selected === key) {
+        if (isBonus || correctSet.has(key)) {
           stateClass = 'is-correct';
         } else if (response && response.selected === key && !response.isCorrect) {
           stateClass = 'is-wrong';
