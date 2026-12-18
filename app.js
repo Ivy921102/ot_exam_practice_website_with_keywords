@@ -252,22 +252,33 @@
 
   function parseAnswer(rawAnswer) {
     const raw = String(rawAnswer ?? '').trim();
+    const matches = raw.toUpperCase().match(/[ABCD]/g) || [];
+    const matchedSet = new Set(matches);
+    const orderedKeys = OPTION_KEYS.filter((k) => matchedSet.has(k));
+
+    if (orderedKeys.length > 0) {
+      return {
+        isBonus: false,
+        correctKeys: orderedKeys,
+        correctSet: matchedSet,
+        display: orderedKeys.join('、'),
+      };
+    }
+
     if (!raw || raw.includes('一律給分') || raw.includes('送分') || raw.includes('均給分')) {
       return {
         isBonus: true,
         correctKeys: [],
         correctSet: new Set(),
-        display: raw || '一律給分',
+        display: raw.includes('送分') ? '送分' : '一律給分',
       };
     }
 
-    const matches = raw.toUpperCase().match(/[ABCD]/g) || [];
-    const uniqueKeys = Array.from(new Set(matches));
     return {
       isBonus: false,
-      correctKeys: uniqueKeys,
-      correctSet: new Set(uniqueKeys),
-      display: uniqueKeys.join('、') || raw,
+      correctKeys: [],
+      correctSet: new Set(),
+      display: raw,
     };
   }
 
@@ -336,7 +347,7 @@
     }
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'data/offline-data.js?v=20261219-1';
+      script.src = 'data/offline-data.js?v=20261219-2';
       script.onload = () => {
         if (window.__OT_OFFLINE_DATA__) {
           resolve(window.__OT_OFFLINE_DATA__);
@@ -630,7 +641,9 @@
       let stateClass = '';
 
       if (showSolution) {
-        if (isBonus || correctSet.has(key)) {
+        if (correctSet.has(key)) {
+          stateClass = 'is-correct';
+        } else if (isBonus && response && response.selected === key) {
           stateClass = 'is-correct';
         } else if (response && response.selected === key && !response.isCorrect) {
           stateClass = 'is-wrong';
