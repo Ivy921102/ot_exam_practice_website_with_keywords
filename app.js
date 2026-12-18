@@ -336,7 +336,7 @@
     }
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'data/offline-data.js?v=20261211-3';
+      script.src = 'data/offline-data.js?v=20261219-1';
       script.onload = () => {
         if (window.__OT_OFFLINE_DATA__) {
           resolve(window.__OT_OFFLINE_DATA__);

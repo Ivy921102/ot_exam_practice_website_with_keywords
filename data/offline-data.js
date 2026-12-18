@@ -11334,8 +11334,8 @@ window.__OT_OFFLINE_DATA__ = { questions: [
     "options": {
       "A": "會影響個案的社交功能與職能表現",
       "B": "認知障礙是思覺失調症診斷準則之一",
-      "C": "個個案案可可能能情情感感表表達達不不適適切切或或有有煩煩躁躁情情緒緒（dysphoric mood）",
-      "D": "在在工工作作型型記記憶憶力力比比短短期期記記憶憶力力上上更更有有缺缺損損"
+      "C": "個案可能情感表達不適切或有煩躁情緒（dysphoric mood）",
+      "D": "在工作型記憶力比短期記憶力上更有缺損"
     },
     "answer": "B"
   },
@@ -11344,7 +11344,7 @@ window.__OT_OFFLINE_DATA__ = { questions: [
     "year": 114,
     "subject": "心理障礙職能治療學",
     "question_number": 11,
-    "question": "關於認知信念的敘述，下列何者正確？？①憂憂鬱鬱症症患患者者習習慣慣將將環環境境中中的的事事件件解解讀讀為為具具有有威威脅脅性性 ②焦慮症患者 習習慣慣將將環環境境中中的的事事件件解解讀讀為為具具有有威威脅脅性性 ③物質濫用者會把物質使用合理化 ④認認知知行行為為治治療療（cognitive behavioral therapy）可可作作為為認認知知信信念念扭扭曲曲的的介介入入方方式式 ⑤認知矯正治療（ccooggnniittiivvee rreemmeeddiiaattiioonn therapy）可可作作為為認認知知信信念念扭扭曲曲的的介介入入方方式式",
+    "question": "關於認知信念的敘述，下列何者正確？？①憂鬱症患者習慣將環境中的事件解讀為具有威脅性 ②焦慮症患者 習慣將環境中的事件解讀為具有威脅性 ③物質濫用者會把物質使用合理化 ④認知行為治療（cognitive behavioral therapy）可作為認知信念扭曲的介入方式 ⑤認知矯正治療（cognitive remediation therapy）可作為認知信念扭曲的介入方式",
     "options": {
       "A": "①③⑤",
       "B": "②④",
@@ -11358,7 +11358,7 @@ window.__OT_OFFLINE_DATA__ = { questions: [
     "year": 114,
     "subject": "心理障礙職能治療學",
     "question_number": 12,
-    "question": "艾倫（Allen）認認知知功功能能階階層層關關於於姿姿勢勢動動作作（postural actions）層級的敘述，下下列列何何者者錯錯誤誤？",
+    "question": "艾倫（Allen）認知功能階層關於姿勢動作（postural actions）層級的敘述，下列何者錯誤？",
     "options": {
       "A": "維持專注時間數分鐘",
       "B": "可對本體刺激作反應",
